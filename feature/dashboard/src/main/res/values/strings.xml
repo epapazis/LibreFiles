@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title" translatable="false">LibreFiles</string>
+    <string name="dashboard_open_settings">Settings</string>
+
+    <string name="dashboard_storage_title">Storage</string>
+    <string name="dashboard_storage_none">No storage information is available right now.</string>
+    <string name="dashboard_storage_error">Storage information could not be read. It will be tried again when you return to this screen.</string>
+    <string name="dashboard_storage_percent">%1$d%%</string>
+    <string name="dashboard_storage_detail">%1$s used of %2$s · %3$s free</string>
+    <string name="dashboard_storage_description">%1$s, %2$d%% used, %3$s free</string>
+
+    <string name="dashboard_status_title">Early development build</string>
+    <string name="dashboard_status_body">LibreFiles is being built in phases. This build shows your storage and appearance settings only. File browsing, search, the master password and the encrypted vault are not implemented yet, and nothing in the app is protected by a password.</string>
+</resources>

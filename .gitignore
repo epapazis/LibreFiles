@@ -1,0 +1,18 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Never commit signing material or secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+.env

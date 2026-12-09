@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_internal">Internal storage</string>
+    <string name="storage_removable">Removable storage</string>
+</resources>

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Git on Windows and the GitHub web uploader drop the executable flag from gradlew.
+      - name: Make the Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      # Compose 1.13 needs compileSdk 37.1. Gradle can also download it by itself, so a failure here is only a warning.
+      - name: Install Android SDK 37.1
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-37.1" "build-tools;36.0.0" \
+            || echo "::warning::sdkmanager could not install platform 37.1; Gradle will try to download it."
+
+      - name: Unit tests, lint and builds
+        run: ./gradlew --stacktrace test lintDebug assembleDebug assembleRelease
+
+      - name: Privacy gate (permissions and dependencies)
+        run: |
+          mkdir -p build/privacy
+          AAPT2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)"
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          "$AAPT2" dump permissions "$APK" > build/privacy/permissions.txt
+          ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > build/privacy/dependencies.txt
+          bash scripts/privacy-check.sh build/privacy/permissions.txt build/privacy/dependencies.txt
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: librefiles-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            **/build/reports/**
+            build/privacy/**
+          if-no-files-found: ignore
